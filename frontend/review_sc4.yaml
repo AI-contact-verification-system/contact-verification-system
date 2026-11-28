@@ -1,0 +1,1376 @@
+Screens:
+  review (screen 4):
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(100, 118, 132, 1)
+      OnVisible: |-
+        =   Refresh(ProposedChanges);
+           Refresh(VerificationResults);
+           ClearCollect(colReview,
+               ForAll(
+                   GroupBy(Filter(ProposedChanges, ReviewStatus.Value = "Pending"), CustomerID, Changes) As g,
+                   With({c: LookUp(Contacts, CustomerID = g.CustomerID),
+                         chg: g.Changes,
+                         vr: LookUp(VerificationResults, CallSid = First(g.Changes).CallSid)},
+                       {CustomerID: g.CustomerID,
+                        Name: Coalesce(c.Title, g.CustomerID),
+                        Company: c.Company,
+                        Summary: Coalesce(vr.Summary, First(chg).Note),
+                        F1: First(chg).FieldName.Value, O1: First(chg).OriginalValue, P1: First(chg).ProposedValue,
+                        F2: If(CountRows(chg) > 1, Last(FirstN(chg, 2)).FieldName.Value, ""),
+                        O2: If(CountRows(chg) > 1, Last(FirstN(chg, 2)).OriginalValue, ""),
+                        P2: If(CountRows(chg) > 1, Last(FirstN(chg, 2)).ProposedValue, ""),
+                        Decision: ""})))
+    Children:
+      - navBg_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            Fill: =colNav
+            Height: =80
+            Width: =Parent.Width
+      - navLine_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            Fill: =colSlate700
+            Height: =1
+            Width: =Parent.Width
+            Y: =80
+      - brandTile_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colBlue700
+            BorderThickness: =1
+            Color: =colWhite
+            DisplayMode: =DisplayMode.View
+            Fill: =colBlue700
+            Font: =Font.'Segoe UI'
+            Height: =44
+            HoverBorderColor: =colBlue700
+            HoverColor: =colWhite
+            HoverFill: =colBlue700
+            PressedBorderColor: =colBlue700
+            PressedColor: =colWhite
+            PressedFill: =colBlue700
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =Round(18*ptPerPx,0)
+            Text: =""
+            Width: =44
+            X: =101
+            Y: =13
+      - brandIcon_4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colWhite
+            Height: =24
+            HoverColor: =colWhite
+            Icon: =Icon.Search
+            OnSelect: =Navigate(scrDashboard, ScreenTransition.None)
+            PressedColor: =colWhite
+            Width: =24
+            X: =111
+            Y: =23
+      - brandName_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colWhite
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =26
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="ContactVerify"
+            Width: =180
+            X: =157
+            Y: =12
+      - brandSub_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colSlate400
+            Font: =Font.'Segoe UI'
+            Height: =22
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(16*ptPerPx,0)
+            Text: ="Admin Portal"
+            Width: =180
+            X: =157
+            Y: =36
+      - brandDivider_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            Fill: =colSlate700
+            Height: =71
+            Width: =1
+            X: =330
+      - stepCircle1_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colOkSolid
+            BorderThickness: =1
+            Color: =colWhite
+            DisplayMode: =DisplayMode.View
+            Fill: =colOkSolid
+            Font: =Font.'Segoe UI'
+            Height: =28
+            HoverBorderColor: =colOkSolid
+            HoverColor: =colWhite
+            HoverFill: =colOkSolid
+            PressedBorderColor: =colOkSolid
+            PressedColor: =colWhite
+            PressedFill: =colOkSolid
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Size: =Round(15*ptPerPx,0)
+            Text: =""
+            Width: =28
+            X: =386
+            Y: =22
+      - stepTick1_2:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colWhite
+            Height: =16
+            HoverColor: =colWhite
+            Icon: =Icon.Check
+            PressedColor: =colWhite
+            Width: =16
+            X: =392
+            Y: =28
+      - stepText1_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colWhite
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Import Contacts"
+            Width: =190
+            X: =426
+            Y: =20
+      - stepChev1_4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colSlate600
+            Height: =12
+            HoverColor: =colSlate600
+            Icon: =Icon.ChevronRight
+            PressedColor: =colSlate600
+            Width: =12
+            X: =592
+            Y: =30
+      - stepNav1_2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            BorderThickness: =0
+            Fill: =RGBA(0,0,0,0)
+            Height: =68
+            HoverBorderColor: =RGBA(0,0,0,0)
+            HoverFill: =RGBA(255,255,255,0.06)
+            OnSelect: =Navigate('scrImport (screen 1)', ScreenTransition.None)
+            PressedBorderColor: =RGBA(0,0,0,0)
+            PressedFill: =RGBA(255,255,255,0.1)
+            Text: =""
+            Width: =262
+            X: =364
+      - stepCircle2_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colOkSolid
+            BorderThickness: =1
+            Color: =colWhite
+            DisplayMode: =DisplayMode.View
+            Fill: =colOkSolid
+            Font: =Font.'Segoe UI'
+            Height: =28
+            HoverBorderColor: =colOkSolid
+            HoverColor: =colWhite
+            HoverFill: =colOkSolid
+            PressedBorderColor: =colOkSolid
+            PressedColor: =colWhite
+            PressedFill: =colOkSolid
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Size: =Round(15*ptPerPx,0)
+            Text: =""
+            Width: =28
+            X: =648
+            Y: =22
+      - stepTick2_1:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colWhite
+            Height: =16
+            HoverColor: =colWhite
+            Icon: =Icon.Check
+            PressedColor: =colWhite
+            Width: =16
+            X: =654
+            Y: =28
+      - stepText2_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colWhite
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Contact Selection"
+            Width: =190
+            X: =688
+            Y: =20
+      - stepChev2_4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colSlate600
+            Height: =12
+            HoverColor: =colSlate600
+            Icon: =Icon.ChevronRight
+            PressedColor: =colSlate600
+            Width: =12
+            X: =868
+            Y: =30
+      - stepNav2_1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            BorderThickness: =0
+            Fill: =RGBA(0,0,0,0)
+            Height: =68
+            HoverBorderColor: =RGBA(0,0,0,0)
+            HoverFill: =RGBA(255,255,255,0.06)
+            OnSelect: =Navigate('contact selection (screen 2)', ScreenTransition.None)
+            PressedBorderColor: =RGBA(0,0,0,0)
+            PressedFill: =RGBA(255,255,255,0.1)
+            Text: =""
+            Width: =276
+            X: =626
+      - stepCircle3_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colOkSolid
+            BorderThickness: =1
+            Color: =colWhite
+            DisplayMode: =DisplayMode.View
+            Fill: =colOkSolid
+            Font: =Font.'Segoe UI'
+            Height: =28
+            HoverBorderColor: =colOkSolid
+            HoverColor: =colWhite
+            HoverFill: =colOkSolid
+            PressedBorderColor: =colOkSolid
+            PressedColor: =colWhite
+            PressedFill: =colOkSolid
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Size: =Round(15*ptPerPx,0)
+            Text: =""
+            Width: =28
+            X: =924
+            Y: =22
+      - stepTick3:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colWhite
+            Height: =16
+            HoverColor: =colWhite
+            Icon: =Icon.Check
+            PressedColor: =colWhite
+            Width: =16
+            X: =930
+            Y: =28
+      - stepText3_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colWhite
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Consent Tracking"
+            Width: =190
+            X: =964
+            Y: =20
+      - stepChev3_4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colSlate600
+            Height: =12
+            HoverColor: =colSlate600
+            Icon: =Icon.ChevronRight
+            PressedColor: =colSlate600
+            Width: =12
+            X: =1144
+            Y: =30
+      - stepNav3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            BorderThickness: =0
+            Fill: =RGBA(0,0,0,0)
+            Height: =68
+            HoverBorderColor: =RGBA(0,0,0,0)
+            HoverFill: =RGBA(255,255,255,0.06)
+            OnSelect: |
+              =Navigate('consent tracking (screen 3)', ScreenTransition.None)
+            PressedBorderColor: =RGBA(0,0,0,0)
+            PressedFill: =RGBA(255,255,255,0.1)
+            Text: =""
+            Width: =276
+            X: =902
+      - stepCircle4_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colPrimary
+            BorderThickness: =1
+            Color: =colWhite
+            DisplayMode: =DisplayMode.View
+            Fill: =colPrimary
+            Font: =Font.'Segoe UI'
+            Height: =28
+            HoverBorderColor: =colPrimary
+            HoverColor: =colWhite
+            HoverFill: =colPrimary
+            PressedBorderColor: =colPrimary
+            PressedColor: =colWhite
+            PressedFill: =colPrimary
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Size: =Round(15*ptPerPx,0)
+            Text: ="4"
+            Width: =28
+            X: =1200
+            Y: =22
+      - stepText4_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colWhite
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Review & Approval"
+            Width: =190
+            X: =1240
+            Y: =20
+      - stepChev4_4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =colSlate600
+            Height: =12
+            HoverColor: =colSlate600
+            Icon: =Icon.ChevronRight
+            PressedColor: =colSlate600
+            Width: =12
+            X: =1429
+            Y: =30
+      - stepUnderline_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            Fill: =colBlue500
+            Height: =3
+            Width: =285
+            X: =1178
+            Y: =68
+      - stepCircle5_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colSlate700
+            BorderThickness: =1
+            Color: =colSlate400
+            DisplayMode: =DisplayMode.View
+            Fill: =colSlate700
+            Font: =Font.'Segoe UI'
+            Height: =28
+            HoverBorderColor: =colSlate700
+            HoverColor: =colSlate400
+            HoverFill: =colSlate700
+            PressedBorderColor: =colSlate700
+            PressedColor: =colSlate400
+            PressedFill: =colSlate700
+            RadiusBottomLeft: =14
+            RadiusBottomRight: =14
+            RadiusTopLeft: =14
+            RadiusTopRight: =14
+            Size: =Round(15*ptPerPx,0)
+            Text: ="5"
+            Width: =28
+            X: =1485
+            Y: =22
+      - stepText5_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colSlate500
+            Font: =Font.'Segoe UI'
+            Height: =32
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Export Results"
+            Width: =190
+            X: =1525
+            Y: =20
+      - pageTitle_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colInk
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =44
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(34*ptPerPx,0)
+            Text: ="Review & Approval"
+            Width: =1200
+            X: =101
+            Y: =112
+      - pageSub_4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colSlate500
+            Font: =Font.'Segoe UI'
+            Height: =30
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Examine AI-proposed changes alongside original data. Approve, reject, or retain existing data for each contact."
+            Width: =1500
+            X: =101
+            Y: =160
+      - infoBox:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colBlueBorder
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =colBlue50
+            Height: =100
+            HoverBorderColor: =colBlueBorder
+            HoverFill: =colBlue50
+            PressedBorderColor: =colBlueBorder
+            PressedFill: =colBlue50
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Width: =1693
+            X: =101
+            Y: =205
+      - infoDot:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colPrimary
+            BorderThickness: =1
+            Color: =colWhite
+            DisplayMode: =DisplayMode.View
+            Fill: =colPrimary
+            Font: =Font.'Segoe UI'
+            Height: =22
+            HoverBorderColor: =colPrimary
+            HoverColor: =colWhite
+            HoverFill: =colPrimary
+            PressedBorderColor: =colPrimary
+            PressedColor: =colWhite
+            PressedFill: =colPrimary
+            RadiusBottomLeft: =11
+            RadiusBottomRight: =11
+            RadiusTopLeft: =11
+            RadiusTopRight: =11
+            Size: =Round(14*ptPerPx,0)
+            Text: ="i"
+            Width: =22
+            X: =125
+            Y: =238
+      - infoText:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colBlue900
+            Font: =Font.'Segoe UI'
+            Height: =80
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Human Review Required. No changes are applied automatically. Every AI-proposed update must be individually reviewed and approved by an administrator before being recorded. Your decisions are final."
+            Width: =1590
+            X: =163
+            Y: =215
+      - galReview:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_ThreeTextVariant_ver5.0
+          Properties:
+            BorderColor: =RGBA(0,0,0,0)
+            Height: =sumBar.Y - (infoBox.Y + infoBox.Height + 12) - 12
+            Items: =colReview
+            TemplateSize: =404
+            Width: =1693
+            Y: =infoBox.Y + infoBox.Height + 12
+          Children:
+            - rvBg:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colBorder
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =colWhite
+                  Height: =384
+                  HoverBorderColor: =colBorder
+                  HoverFill: =colWhite
+                  PressedBorderColor: =colBorder
+                  PressedFill: =colWhite
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Text: =""
+                  Width: =1693
+            - rvHead:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderColor: =RGBA(0,0,0,0)
+                  Fill: =colSlate50
+                  Height: =62
+                  Width: =1691
+                  X: =1
+                  Y: =1
+            - rvId:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate500
+                  Font: =Font.'Courier New'
+                  Height: =62
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(16*ptPerPx,0)
+                  Text: =ThisItem.CustomerID
+                  Width: =130
+                  X: =28
+                  Y: =1
+            - rvName:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colInk
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =62
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(24*ptPerPx,0)
+                  Text: =ThisItem.Name
+                  Width: =380
+                  X: =160
+                  Y: =1
+            - rvCo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate500
+                  Font: =Font.'Segoe UI'
+                  Height: =62
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: =ThisItem.Company
+                  Width: =700
+                  X: =540
+                  Y: =1
+            - rvAi:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colAiBorder
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =colAiBg
+                  Height: =80
+                  HoverBorderColor: =colAiBorder
+                  HoverFill: =colAiBg
+                  PressedBorderColor: =colAiBorder
+                  PressedFill: =colAiBg
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Text: =""
+                  Width: =1637
+                  X: =28
+                  Y: =84
+            - rvAiIcon:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =colAiText
+                  Height: =32
+                  HoverColor: =colAiText
+                  Icon: =Icon.Lightbulb
+                  PressedColor: =colAiText
+                  Width: =32
+                  X: =48
+                  Y: =108
+            - rvAiT:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colAiTitle
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(18*ptPerPx,0)
+                  Text: ="AI Analysis Summary"
+                  Width: =800
+                  X: =98
+                  Y: =92
+            - rvAiS:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colAiText
+                  Font: =Font.'Segoe UI'
+                  Height: =30
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(15*ptPerPx,0)
+                  Text: =ThisItem.Summary
+                  Tooltip: ="ThisItem.Summary"
+                  Width: =1500
+                  X: =98
+                  Y: =120
+            - rvOH:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate500
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =26
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: ="ORIGINAL DATA"
+                  Width: =400
+                  X: =28
+                  Y: =180
+            - rvPH:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colOkMid
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =26
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: ="AI-PROPOSED UPDATE"
+                  Width: =400
+                  X: =860
+                  Y: =180
+            - rvO1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colSlate100
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =colSlate50
+                  Height: =44
+                  HoverBorderColor: =colSlate100
+                  HoverFill: =colSlate50
+                  PressedBorderColor: =colSlate100
+                  PressedFill: =colSlate50
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Width: =808
+                  X: =28
+                  Y: =212
+            - rvO1k:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate400
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: =ThisItem.F1
+                  Width: =80
+                  X: =48
+                  Y: =212
+            - rvO1v:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate700
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(18*ptPerPx,0)
+                  Text: =ThisItem.O1
+                  Width: =680
+                  X: =140
+                  Y: =212
+            - rvP1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colOkTile
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =colOkBg
+                  Height: =44
+                  HoverBorderColor: =colOkTile
+                  HoverFill: =colOkBg
+                  PressedBorderColor: =colOkTile
+                  PressedFill: =colOkBg
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Width: =805
+                  X: =860
+                  Y: =212
+            - rvP1k:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colOkMid
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: =ThisItem.F1
+                  Width: =80
+                  X: =880
+                  Y: =212
+            - rvP1v:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colOkDeep
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(18*ptPerPx,0)
+                  Text: =ThisItem.P1
+                  Width: =680
+                  X: =972
+                  Y: =212
+            - rvO2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colSlate100
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =colSlate50
+                  Height: =44
+                  HoverBorderColor: =colSlate100
+                  HoverFill: =colSlate50
+                  PressedBorderColor: =colSlate100
+                  PressedFill: =colSlate50
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Width: =808
+                  X: =28
+                  Y: =262
+            - rvO2k:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate400
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: =ThisItem.F2
+                  Width: =80
+                  X: =48
+                  Y: =262
+            - rvO2v:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate700
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(18*ptPerPx,0)
+                  Text: =ThisItem.O2
+                  Width: =680
+                  X: =140
+                  Y: =262
+            - rvP2:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colOkTile
+                  BorderThickness: =1
+                  DisplayMode: =DisplayMode.View
+                  Fill: =colOkBg
+                  Height: =44
+                  HoverBorderColor: =colOkTile
+                  HoverFill: =colOkBg
+                  PressedBorderColor: =colOkTile
+                  PressedFill: =colOkBg
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Text: =""
+                  Width: =805
+                  X: =860
+                  Y: =262
+            - rvP2k:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colOkMid
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(17*ptPerPx,0)
+                  Text: =ThisItem.F2
+                  Width: =80
+                  X: =880
+                  Y: =262
+            - rvP2v:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colOkDeep
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(18*ptPerPx,0)
+                  Text: =ThisItem.P2
+                  Width: =680
+                  X: =972
+                  Y: =262
+            - rvDec:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =colSlate400
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =Round(18*ptPerPx,0)
+                  Text: ="Administrator Decision:"
+                  Width: =240
+                  X: =28
+                  Y: =322
+            - btnDecApproved:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colOkBorder2
+                  BorderThickness: =1
+                  Color: =If(ThisItem.Decision="Approved", colWhite, colOkText)
+                  Fill: =If(ThisItem.Decision="Approved", colOkText, colWhite)
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =colOkBorder2
+                  HoverColor: =If(ThisItem.Decision="Approved", colWhite, colOkText)
+                  HoverFill: =If(ThisItem.Decision="Approved", colOkText, colWhite)
+                  OnSelect: |-
+                    =UpdateIf(colReview, CustomerID = ThisItem.CustomerID, {Decision: "Approved"});
+                    Patch(ProposedChanges,
+                        ForAll(Filter(ProposedChanges, CustomerID = ThisItem.CustomerID, ReviewStatus.Value = "Pending") As p,
+                            {ID: p.ID, ReviewStatus: {Value: "Approved"}, ReviewedBy: User().Email, ReviewedAt: Now()}))
+                  PressedBorderColor: =colOkBorder2
+                  PressedColor: =If(ThisItem.Decision="Approved", colWhite, colOkText)
+                  PressedFill: =If(ThisItem.Decision="Approved", colOkText, colWhite)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =Round(17*ptPerPx,0)
+                  Text: ="✓  Approve"
+                  Width: =124
+                  X: =270
+                  Y: =322
+            - btnDecRejected:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colBadBorder2
+                  BorderThickness: =1
+                  Color: =If(ThisItem.Decision="Rejected", colWhite, colBadText)
+                  Fill: =If(ThisItem.Decision="Rejected", colBadText, colWhite)
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =colBadBorder2
+                  HoverColor: =If(ThisItem.Decision="Rejected", colWhite, colBadText)
+                  HoverFill: =If(ThisItem.Decision="Rejected", colBadText, colWhite)
+                  OnSelect: |-
+                    =UpdateIf(colReview, CustomerID = ThisItem.CustomerID, {Decision: "Rejected"});
+                    Patch(ProposedChanges,
+                        ForAll(Filter(ProposedChanges, CustomerID = ThisItem.CustomerID, ReviewStatus.Value = "Pending") As p,
+                            {ID: p.ID, ReviewStatus: {Value: "Rejected"}, ReviewedBy: User().Email, ReviewedAt: Now()}))
+                  PressedBorderColor: =colBadBorder2
+                  PressedColor: =If(ThisItem.Decision="Rejected", colWhite, colBadText)
+                  PressedFill: =If(ThisItem.Decision="Rejected", colBadText, colWhite)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =Round(17*ptPerPx,0)
+                  Text: ="✕  Reject"
+                  Width: =118
+                  X: =404
+                  Y: =322
+            - btnDecRetained:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =colSlate300
+                  BorderThickness: =1
+                  Color: =If(ThisItem.Decision="Retained", colWhite, colSlate700)
+                  Fill: =If(ThisItem.Decision="Retained", colSlate700, colWhite)
+                  Font: =Font.'Segoe UI'
+                  Height: =44
+                  HoverBorderColor: =colSlate300
+                  HoverColor: =If(ThisItem.Decision="Retained", colWhite, colSlate700)
+                  HoverFill: =If(ThisItem.Decision="Retained", colSlate700, colWhite)
+                  OnSelect: |-
+                    =UpdateIf(colReview, CustomerID = ThisItem.CustomerID, {Decision: "Retained"});
+                    Patch(ProposedChanges,
+                        ForAll(Filter(ProposedChanges, CustomerID = ThisItem.CustomerID, ReviewStatus.Value = "Pending") As p,
+                            {ID: p.ID, ReviewStatus: {Value: "Retained"}, ReviewedBy: User().Email, ReviewedAt: Now()}))
+                  PressedBorderColor: =colSlate300
+                  PressedColor: =If(ThisItem.Decision="Retained", colWhite, colSlate700)
+                  PressedFill: =If(ThisItem.Decision="Retained", colSlate700, colWhite)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  Size: =Round(17*ptPerPx,0)
+                  Text: ="↺  Retain Existing"
+                  Width: =176
+                  X: =532
+                  Y: =322
+      - sumBar:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colBorder
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =colWhite
+            Height: =92
+            HoverBorderColor: =colBorder
+            HoverFill: =colWhite
+            PressedBorderColor: =colBorder
+            PressedFill: =colWhite
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Text: =""
+            Width: =1693
+            X: =101
+            Y: =905
+      - sbTotal:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colSlate600
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =52
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(20*ptPerPx,0)
+            Text: |-
+              ="Total for review: " & Text(CountRows(colReview))
+            Width: =270
+            X: =129
+            Y: =925
+      - sbPend:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colWarnSolid
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =52
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(20*ptPerPx,0)
+            Text: |-
+              ="Pending: " & Text(CountRows(Filter(colReview, Decision="")))
+            Width: =200
+            X: =401
+            Y: =925
+      - sbDec:
+          Control: Label@2.5.1
+          Properties:
+            Color: =colSlate600
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =52
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(20*ptPerPx,0)
+            Text: |-
+              ="Decided: " & Text(CountRows(Filter(colReview, Decision<>"")))
+            Width: =200
+            X: =621
+            Y: =925
+      - sbChip:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colWarnBorder
+            BorderThickness: =1
+            DisplayMode: =DisplayMode.View
+            Fill: =colWarnBg
+            Height: =38
+            HoverBorderColor: =colWarnBorder
+            HoverFill: =colWarnBg
+            PressedBorderColor: =colWarnBorder
+            PressedFill: =colWarnBg
+            RadiusBottomLeft: =6
+            RadiusBottomRight: =6
+            RadiusTopLeft: =6
+            RadiusTopRight: =6
+            Text: =""
+            Width: =440
+            X: =841
+            Y: =933
+      - sbChipT:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =colWarnSolid
+            Font: =Font.'Segoe UI'
+            Height: =38
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =Round(17*ptPerPx,0)
+            Text: ="Complete all " & Text(CountRows(Filter(colReview, Decision=""))) & " remaining reviews to continue"
+            Width: =440
+            X: =841
+            Y: =933
+      - btnExport:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =colPrimary
+            BorderThickness: =1
+            Color: =colWhite
+            DisabledBorderColor: =RGBA(21,93,252,0.4)
+            DisabledColor: =colWhite
+            DisabledFill: =RGBA(21,93,252,0.4)
+            DisplayMode: =If(CountRows(Filter(colReview, Decision=""))=0, DisplayMode.Edit, DisplayMode.Disabled)
+            Fill: =colPrimary
+            Font: =Font.'Segoe UI'
+            Height: =55
+            HoverBorderColor: =colPrimary
+            HoverColor: =colWhite
+            HoverFill: =colPrimaryDark
+            OnSelect: |-
+              =If(
+                  CountRows(Filter(colReview, !IsBlank(Decision) && Decision <> "")) = 0 &&
+                  CountRows(Filter(ProposedChanges, CampaignID = Text(Coalesce(varCampaign.ID, 0)), ReviewStatus.Value = "Approved")) = 0,
+                  If(
+                      !IsBlank(varCampaign),
+                      Patch(Campaigns, varCampaign, {CampaignStatus: {Value: "Failed"}});
+                      Set(varCampaign, Blank())
+                  );
+                  Collect(
+                      colCampaigns,
+                      {
+                          CampaignID: "CMP-" & Text(Now(), "yyyymmddhhmmss"),
+                          CampaignName: Coalesce(varCampaign.Title, varFileName, "Unreviewed Campaign"),
+                          Status: "Failed",
+                          CurrentStep: 4,
+                          Method: Coalesce(varMethod, "Email"),
+                          ContactsCount: CountRows(colContacts),
+                          CreatedBy: User().FullName,
+                          LastUpdated: Now()
+                      }
+                  );
+                  SaveData(colCampaigns, "SavedCampaigns")
+              );
+              Navigate('export results (screen 5)')
+            PressedBorderColor: =colPrimary
+            PressedColor: =colWhite
+            PressedFill: =colPrimaryDark
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =Round(19*ptPerPx,0)
+            Text: ="Proceed to Export   →"
+            Width: =262
+            X: =1504
+            Y: =921
+      - Button1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            Color: =colWhite
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =colPrimary
+            Font: =Font.'Open Sans'
+            Height: =66
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(100, 118, 132, 1), -20%)
+            OnSelect: |-
+              =   Refresh(ProposedChanges);
+                 Refresh(VerificationResults);
+                 ClearCollect(colReview,
+                     ForAll(
+                         GroupBy(Filter(ProposedChanges, ReviewStatus.Value = "Pending"), CustomerID, Changes) As g,
+                         With({c: LookUp(Contacts, CustomerID = g.CustomerID),
+                               chg: g.Changes,
+                               vr: LookUp(VerificationResults, CallSid = First(g.Changes).CallSid)},
+                             {CustomerID: g.CustomerID,
+                              Name: Coalesce(c.Title, g.CustomerID),
+                              Company: c.Company,
+                              Summary: Coalesce(vr.Summary, First(chg).Note),
+                              F1: First(chg).FieldName.Value, O1: First(chg).OriginalValue, P1: First(chg).ProposedValue,
+                              F2: If(CountRows(chg) > 1, Last(FirstN(chg, 2)).FieldName.Value, ""),
+                              O2: If(CountRows(chg) > 1, Last(FirstN(chg, 2)).OriginalValue, ""),
+                              P2: If(CountRows(chg) > 1, Last(FirstN(chg, 2)).ProposedValue, ""),
+                              Decision: ""})))
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Size: =20
+            Text: ="↻ Refresh results"
+            Width: =265
+            X: =1575
+            Y: =90
+      - Image1_10:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =RGBA(32, 54, 71, 1)
+            Height: =81
+            Image: ='ContactVerify AI Verification Logo'
+            Width: =230
+            X: =1670
+      - shpTourDim_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =RGBA(32, 54, 71, 1)
+            Fill: =RGBA(15, 23, 43, 0.55)
+            Height: =Parent.Height
+            Visible: =varShowTour
+            Width: =Parent.Width
+      - shpTourHighlight_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =colPrimary
+            BorderThickness: =3
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =LookUp(colTour, Step = varTourStep).H + 12
+            Visible: =varShowTour
+            Width: =LookUp(colTour, Step = varTourStep).W + 12
+            X: =LookUp(colTour, Step = varTourStep).X - 6
+            Y: =LookUp(colTour, Step = varTourStep).Y - 6
+      - shpTourCard_4:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =colWhite
+            Fill: =colWhite
+            Height: =190
+            Visible: =varShowTour
+            Width: =350
+            X: =Parent.Width - 380
+            Y: =Parent.Height - 220
+      - lblTourCount_4:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(32, 54, 71, 1)
+            Color: =colSlate500
+            Font: =Font.'Open Sans'
+            Size: =9
+            Text: ="Step " & varTourStep & " of " & CountRows(colTour)
+            Visible: =varShowTour
+            Width: =200
+            X: =shpTourCard_4.X + 16
+            Y: =shpTourCard_4.Y + 10
+      - lblTourTitle_4:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(32, 54, 71, 1)
+            Font: =Font.'Open Sans'
+            FontWeight: =FontWeight.Bold
+            Text: =LookUp(colTour, Step = varTourStep).Title
+            Visible: =varShowTour
+            Width: =318
+            X: =shpTourCard_4.X + 16
+            Y: =shpTourCard_4.Y + 34
+      - lblTourBody_4:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(32, 54, 71, 1)
+            Font: =Font.'Open Sans'
+            Height: =70
+            Size: =10
+            Text: =LookUp(colTour, Step = varTourStep).Body
+            Visible: =varShowTour
+            Width: =318
+            X: =shpTourCard_4.X + 16
+            Y: =shpTourCard_4.Y + 64
+      - btnTourSkip_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            Color: =colInk
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =colWhite
+            Font: =Font.'Open Sans'
+            Height: =32
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(100, 118, 132, 1), -20%)
+            OnSelect: =Set(varShowTour, false)
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Text: ="Skip"
+            Visible: =varShowTour
+            Width: =90
+            X: =shpTourCard_4.X + 16
+            Y: =shpTourCard_4.Y + 145
+      - btnTourBack_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            Color: =colInk
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =colWhite
+            Font: =Font.'Open Sans'
+            Height: =32
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(100, 118, 132, 1), -20%)
+            OnSelect: =Set(varTourStep, Max(1, varTourStep - 1))
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Text: ="Back"
+            Visible: =varShowTour
+            Width: =90
+            X: =shpTourCard_4.X + 146
+            Y: =shpTourCard_4.Y + 145
+      - btnTourNext_4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =colPrimary
+            Font: =Font.'Open Sans'
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(100, 118, 132, 1), -20%)
+            OnSelect: =If(varTourStep < CountRows(colTour), Set(varTourStep, varTourStep + 1), Set(varShowTour, false))
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Text: =If(varTourStep = CountRows(colTour), "Done", "Next")
+            Visible: =varShowTour
+            Width: =90
+            X: =shpTourCard_4.X + 246
+            Y: =shpTourCard_4.Y + 145
+      - Icon4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            BorderColor: =RGBA(32, 54, 71, 1)
+            Color: =RGBA(32, 54, 71, 1)
+            Height: =46
+            Icon: =Icon.Help
+            OnSelect: |-
+              =ClearCollect(colTour,
+                  {Step: 1, Title: "Refresh results", Body: "Click here to load the latest AI verification results before you start reviewing.",
+                      X: 1575, Y: 90, W: 265, H: 66},
+                  {Step: 2, Title: "Review each proposed change", Body: "Compare the original data (left) with the AI-proposed update (right), and read the AI Analysis Summary. Nothing is changed until you decide.",
+                      X: Value(galReview.X), Y: Value(galReview.Y), W: Value(galReview.Width), H: Value(galReview.Height)},
+                  {Step: 3, Title: "Make your decision", Body: "For each contact choose Approve to accept the update, Reject to discard it, or Retain Existing to keep the original. Decisions are final.",
+                      X: Value(galReview.X), Y: Value(galReview.Y), W: Value(galReview.Width), H: Value(galReview.Height)},
+                  {Step: 4, Title: "Track your progress", Body: "Shows how many reviews are pending and decided. Every contact must be decided before you can continue.",
+                      X: Value(sumBar.X), Y: Value(sumBar.Y), W: Value(sumBar.Width), H: Value(sumBar.Height)},
+                  {Step: 5, Title: "Proceed to export", Body: "Once every review is complete, click here to export the approved changes to a new Excel file.",
+                      X: Value(btnExport.X), Y: Value(btnExport.Y), W: Value(btnExport.Width), H: Value(btnExport.Height)}
+              );
+              Set(varTourStep, 1);
+              Set(varShowTour, true)
+            Width: =31
+            X: =446
+            Y: =112
