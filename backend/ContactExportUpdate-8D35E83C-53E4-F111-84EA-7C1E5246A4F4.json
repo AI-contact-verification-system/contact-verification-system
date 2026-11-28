@@ -1,0 +1,306 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_excelonlinebusiness-1": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "c27_sharedexcelonlinebusiness_ac77b"
+        },
+        "api": {
+          "name": "shared_excelonlinebusiness"
+        }
+      },
+      "shared_sharepointonline-1": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "c27_sharedsharepointonline_7f733"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "107f3539-1795-417c-bdd5-d0ed35defee9"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "ContactsJSON",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ContactsJSON",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "ChangeHistoryJSON",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ChangeHistoryJSON",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "CampaignName",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "CampaignName",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_3"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Parse_JSON_-_Contacts": {
+          "runAfter": {
+            "Delay": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "23d025cb-aa9d-4a03-8fe0-e3172a2ff59b"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()['text']",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "CustomerID": {
+                    "type": "string"
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "Email": {
+                    "type": "string"
+                  },
+                  "Phone": {
+                    "type": "string"
+                  },
+                  "CompanyAddress": {
+                    "type": "string"
+                  },
+                  "City": {
+                    "type": "string"
+                  },
+                  "Country": {
+                    "type": "string"
+                  },
+                  "SignupDate": {
+                    "type": "string"
+                  },
+                  "Job Title": {
+                    "type": "string"
+                  },
+                  "Company": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "CustomerID",
+                  "Name",
+                  "Email",
+                  "Phone",
+                  "CompanyAddress",
+                  "City",
+                  "Country",
+                  "SignupDate",
+                  "Job Title",
+                  "Company"
+                ]
+              }
+            }
+          }
+        },
+        "Apply_to_each_-_Contacts": {
+          "foreach": "@body('Parse_JSON_-_Contacts')",
+          "actions": {
+            "Add_a_row_into_a_table": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "24d131ae-9f2d-4000-a7ed-d90bc6c1a6f4",
+                "tableId": "ContactsTable"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_excelonlinebusiness-1",
+                  "operationId": "AddRowV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+                },
+                "parameters": {
+                  "source": "sites/kennesawedu.sharepoint.com,7f3b66a9-fcbf-4318-ae80-7c1fa55fe842,018dfa96-46ff-4739-8e80-8a749f86bba4",
+                  "drive": "b!qWY7f7_8GEOugHwfpV_oQpb6jQH_RjlHjoCKdJ-Gu6Q1QeXdG_mnR7uYnWvFdtqF",
+                  "file": "@body('Create_export_file')?['Id']",
+                  "table": "ContactsTable",
+                  "item": "@item()"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Parse_JSON_-_Contacts": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "41baa96d-090c-4c92-87f4-50c0b8be6b69"
+          },
+          "type": "Foreach"
+        },
+        "Get_template": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "b903b677-e35e-464f-a71f-28b3dc575dea"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "GetFileContentByPath",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+              "path": "/Shared Documents/Excel Raw Data/Export/ExportTemplate.xlsx",
+              "inferContentType": true
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Create_export_file": {
+          "runAfter": {
+            "Get_template": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e30234bc-298c-43f6-8565-304b9378bf01"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "CreateFile",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+              "folderPath": "/Shared Documents/Excel Raw Data/Export",
+              "name": "@concat(coalesce(triggerBody()?['text_3'], 'Export'), ' ', formatDateTime(utcNow(), 'MM-dd-yyyy_HH-mm'), '.xlsx')",
+              "body": "@body('Get_template')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "contentTransfer": {
+              "transferMode": "Chunked"
+            }
+          }
+        },
+        "Delay": {
+          "runAfter": {
+            "Create_export_file": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "01b2323d-acab-4579-94fc-74781365146d"
+          },
+          "type": "Wait",
+          "inputs": {
+            "interval": {
+              "count": 10,
+              "unit": "Second"
+            }
+          }
+        },
+        "Highlight_changes": {
+          "runAfter": {
+            "Get_drive_item": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "08a8dfbb-fada-45e7-8680-218880fdf9c4",
+            "tableId": null
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_excelonlinebusiness-1",
+              "operationId": "RunScriptProd",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_excelonlinebusiness"
+            },
+            "parameters": {
+              "source": "sites/kennesawedu.sharepoint.com,7f3b66a9-fcbf-4318-ae80-7c1fa55fe842,018dfa96-46ff-4739-8e80-8a749f86bba4",
+              "drive": "b!qWY7f7_8GEOugHwfpV_oQpb6jQH_RjlHjoCKdJ-Gu6Q1QeXdG_mnR7uYnWvFdtqF",
+              "file": "@   body('Get_drive_item')?['id']",
+              "scriptId": "ms-officescript%3A%2F%2Fonedrive_business_itemlink%2F01UZOOJEI6ZZH4CIBYGRGJ2WW4TQ3OGV6J",
+              "ScriptParameters/changesJson": "@triggerBody()?['text_1']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Get_drive_item": {
+          "runAfter": {
+            "Apply_to_each_-_Contacts": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "74f1554b-685e-4802-952d-e0ffb86aac94"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline-1",
+              "operationId": "HttpRequest",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+              "parameters/method": "GET",
+              "parameters/uri": "@   concat('_api/v2.0/drive/root:/Excel%20Raw%20Data/Export/', encodeUriComponent(body('Create_export_file')?['Name']))",
+              "parameters/headers": {
+                "Accept": "application/json"
+              }
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

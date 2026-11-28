@@ -1,0 +1,379 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "t27_sharedsharepointonline_1ca48"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "t27_sharedoffice365_0e978"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "a0caeb50-8d08-42e6-aa55-94d362a078dd"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "title": "CampaignContactID",
+                  "type": "number",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter a number",
+                  "x-ms-content-hint": "NUMBER"
+                }
+              },
+              "required": [
+                "number"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Get_contact": {
+          "runAfter": {
+            "Get_membership": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "cf30f7df-f7fc-453e-83e0-4b1b51ded59d"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+              "table": "e1c24d46-24a0-4a07-830e-55f86f02ce7c",
+              "id": "@outputs('Get_membership')?['body/ContactID']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Get_membership": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "b26d2582-2dfa-46f2-8734-9f9681783b19"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+            },
+            "parameters": {
+              "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+              "table": "a72e0ab7-8a3d-4808-93c4-f5dba0c605ef",
+              "id": "@triggerBody()['number']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Allowed_to_contact": {
+          "actions": {
+            "Mark_pending": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "62d347aa-6915-4719-8ca0-ba1eb6bcb085"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "a72e0ab7-8a3d-4808-93c4-f5dba0c605ef",
+                  "id": "@triggerBody()['number']",
+                  "item/Title": "@outputs('Get_membership')?['body/Title']",
+                  "item/ContactID": "@outputs('Get_membership')?['body/ContactID']",
+                  "item/CampaignID": "@outputs('Get_membership')?['body/CampaignID']",
+                  "item/ContactName": "@outputs('Get_membership')?['body/ContactName']",
+                  "item/ConsentStatus/Value": "Pending",
+                  "item/ConsentChannel/Value": "Email",
+                  "item/RequestSentOn": "@utcNow()",
+                  "item/ResponseSource/Value": "@outputs('Get_membership')?['body/ResponseSource/Value']",
+                  "item/ResendCount": "@outputs('Get_membership')?['body/ResendCount']",
+                  "item/ResponseNote": "@outputs('Get_membership')?['body/ResponseNote']",
+                  "item/VerificationStatus/Value": "@outputs('Get_membership')?['body/VerificationStatus/Value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Respond_sent": {
+              "runAfter": {
+                "Mark_pending": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "4f02736b-1440-4f23-9797-9e6cf50b5a34"
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "statusCode": 200,
+                "body": {
+                  "sent": true,
+                  "message": "@{   concat('Consent request sent to ', outputs('Get_contact')?['body/Title'])}"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sent": {
+                      "title": "sent",
+                      "x-ms-dynamically-added": true,
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "title": "message",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "Ask_for_consent": {
+              "runAfter": {
+                "Respond_sent": [
+                  "Succeeded"
+                ]
+              },
+              "limit": {
+                "timeout": "PT10M"
+              },
+              "metadata": {
+                "operationMetadataId": "8dd64204-a888-40bb-a640-eebd286c2978"
+              },
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendMailWithOptions",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "optionsEmailSubscription/Message/To": "@outputs('Get_contact')?['body/Email']",
+                  "optionsEmailSubscription/Message/Subject": "Management Solutions Group: may we confirm your contact details?",
+                  "optionsEmailSubscription/Message/Options": "I consent,I decline,Do not contact me",
+                  "optionsEmailSubscription/Message/Body": "Hello,\nManagement Solutions Group is updating its professional contact records. With your permission, an AI assistant acting on behalf of Management Solutions Group would contact you briefly to confirm your contact details are still correct.\nTaking part is voluntary, and you can decline. Saying no won’t affect your relationship with us. Any changes you share will be reviewed by a person at Management Solutions Group before our records are updated.\nPlease choose one of the options below. You can change your mind at any time.\nThank you,\nManagement Solutions Group",
+                  "optionsEmailSubscription/Message/Importance": "Normal",
+                  "optionsEmailSubscription/Message/HideHTMLMessage": false,
+                  "optionsEmailSubscription/Message/ShowHTMLConfirmationDialog": false,
+                  "optionsEmailSubscription/Message/HideMicrosoftFooter": false
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Record_answer": {
+              "runAfter": {
+                "Ask_for_consent": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "62d347aa-6915-4719-8ca0-ba1eb6bcb085"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "a72e0ab7-8a3d-4808-93c4-f5dba0c605ef",
+                  "id": "@triggerBody()['number']",
+                  "item/Title": "@outputs('Get_membership')?['body/Title']",
+                  "item/ContactID": "@outputs('Get_membership')?['body/ContactID']",
+                  "item/CampaignID": "@outputs('Get_membership')?['body/CampaignID']",
+                  "item/ContactName": "@outputs('Get_membership')?['body/ContactName']",
+                  "item/ConsentStatus/Value": "@   if(equals(body('Ask_for_consent')?['SelectedOption'], 'I consent'), 'Granted', if(equals(body('Ask_for_consent')?['SelectedOption'], 'I decline'), 'Declined', 'Opted Out'))",
+                  "item/ConsentChannel/Value": "Email",
+                  "item/RequestSentOn": "@outputs('Mark_pending')?['body/RequestSentOn']",
+                  "item/RespondedOn": "@utcNow()",
+                  "item/ResponseSource/Value": "@outputs('Get_membership')?['body/ResponseSource/Value']",
+                  "item/ResendCount": "@outputs('Get_membership')?['body/ResendCount']",
+                  "item/ResponseNote": "@outputs('Get_membership')?['body/ResponseNote']",
+                  "item/VerificationStatus/Value": "@outputs('Get_membership')?['body/VerificationStatus/Value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Record_no_response": {
+              "runAfter": {
+                "Ask_for_consent": [
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "62d347aa-6915-4719-8ca0-ba1eb6bcb085"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                },
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "a72e0ab7-8a3d-4808-93c4-f5dba0c605ef",
+                  "id": "@triggerBody()['number']",
+                  "item/Title": "@outputs('Get_membership')?['body/Title']",
+                  "item/ContactID": "@outputs('Get_membership')?['body/ContactID']",
+                  "item/CampaignID": "@outputs('Get_membership')?['body/CampaignID']",
+                  "item/ContactName": "@outputs('Get_membership')?['body/ContactName']",
+                  "item/ConsentStatus/Value": "No Response",
+                  "item/ConsentChannel/Value": "Email",
+                  "item/RequestSentOn": "@utcNow()",
+                  "item/ResponseSource/Value": "@outputs('Get_membership')?['body/ResponseSource/Value']",
+                  "item/ResendCount": "@outputs('Get_membership')?['body/ResendCount']",
+                  "item/ResponseNote": "@outputs('Get_membership')?['body/ResponseNote']",
+                  "item/VerificationStatus/Value": "@outputs('Get_membership')?['body/VerificationStatus/Value']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Opted_out": {
+              "actions": {
+                "Set_DoNotContact": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "fde82e66-4f42-4ec5-b211-43ac0764f840"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+                    },
+                    "parameters": {
+                      "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                      "parameters/method": "POST",
+                      "parameters/uri": "@   concat('_api/web/lists/getbytitle(''Contacts'')/items(', string(outputs('Get_membership')?['body/ContactID']), ')')",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata",
+                        "IF-MATCH": "*",
+                        "X-HTTP-Method": "MERGE"
+                      },
+                      "parameters/body": "{\n  \"DoNotContact\": true,\n  \"DoNotContactOn\": \"@{utcNow()}\"\n}"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "Record_answer": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@outputs('Ask_for_consent')?['body/SelectedOption']",
+                  "Do not contact me"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "17d632b4-c2b8-4474-90fa-59cfbce6d3d2"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Get_contact": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Respond_blocked": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "092bdaeb-6acf-4016-9a98-a5c4dc243293"
+                },
+                "type": "Response",
+                "kind": "PowerApp",
+                "inputs": {
+                  "statusCode": 200,
+                  "body": {
+                    "sent": false,
+                    "message": "Contact has asked not to be contacted"
+                  },
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "sent": {
+                        "title": "sent",
+                        "x-ms-dynamically-added": true,
+                        "type": "boolean"
+                      },
+                      "message": {
+                        "title": "message",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@   not(equals(outputs('Get_contact')?['body/DoNotContact'], true))",
+              "@true"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "13002313-4a84-4961-b978-5e37bf0ad213"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,287 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "t27_sharedsharepointonline_1ca48"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "4d6b9478-d4bf-4a66-bc8d-fd9ae0b30992"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "title": "CampaignContactID",
+                  "type": "number",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter a number",
+                  "x-ms-content-hint": "NUMBER"
+                }
+              },
+              "required": [
+                "number"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Gate": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "b5d7ac10-f71d-4362-9653-a8a6936cb7b3"
+          },
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "2d274688-7bc6-f111-aaaf-7c1e5246a4f4"
+            },
+            "body": {
+              "number": "@triggerBody()['number']",
+              "text": "Start AI verification call"
+            }
+          }
+        },
+        "Gate_passed": {
+          "actions": {
+            "Mark_in_progress": {
+              "metadata": {
+                "operationMetadataId": "2e87f96f-b2ec-4da7-8d14-6635742f8b29"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "a72e0ab7-8a3d-4808-93c4-f5dba0c605ef",
+                  "id": "@triggerBody()['number']",
+                  "item/ResendCount": 0,
+                  "item/VerificationStatus/Value": "In Progress"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "connectionName": "shared_sharepointonline"
+                }
+              }
+            },
+            "Log_started": {
+              "runAfter": {
+                "Start_Call": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "19b547e7-0150-4003-9bc6-0ed1a1a30885"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "564b2e67-bb90-4751-ac07-e09873c584f4",
+                  "item/Title": "AI Verification Started",
+                  "item/EventCategory/Value": "AI Interaction",
+                  "item/RelatedItemID": "@triggerBody()['number']",
+                  "item/PerformedBy": "@triggerOutputs()?['headers/x-ms-user-email']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "operationId": "PostItem",
+                  "connectionName": "shared_sharepointonline"
+                }
+              }
+            },
+            "Respond_started": {
+              "runAfter": {
+                "Log_started": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "9156bed0-cdd6-490c-95c1-664aa6b50214"
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "started": {
+                      "title": "started",
+                      "x-ms-dynamically-added": true,
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "title": "reason",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "statusCode": 200,
+                "body": {
+                  "started": "@{true}",
+                  "reason": "Consent verified"
+                }
+              }
+            },
+            "Contact": {
+              "runAfter": {
+                "Get_Contact": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@   first(body('Get_Contact')?['value'])"
+            },
+            "Start_Call": {
+              "runAfter": {
+                "Contact": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Http",
+              "inputs": {
+                "uri": "https://group27-voice-bridge-bvb2h9c4hehec5hs.centralus-01.azurewebsites.net/start-call",
+                "method": "POST",
+                "headers": {
+                  "Content-Type": "application/json",
+                  "x-api-key": "888Capstone888"
+                },
+                "body": "@   addProperty(json('{}'), 'contact', addProperty(addProperty(addProperty(addProperty(addProperty(addProperty(json('{}'), 'CustomerID', outputs('Contact')?['CustomerID']), 'Name', outputs('Contact')?['Title']), 'Company', outputs('Contact')?['Company']), 'JobTitle', outputs('Contact')?['JobTitle']), 'Email', outputs('Contact')?['Email']), 'Phone', outputs('Contact')?['PhoneE164']))"
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                },
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Get_Contact": {
+              "runAfter": {
+                "Get_CC": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "e1c24d46-24a0-4a07-830e-55f86f02ce7c",
+                  "$filter": "CustomerID eq '@{   body('Get_CC')?['Title']}'",
+                  "$top": 1
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "operationId": "GetItems",
+                  "connectionName": "shared_sharepointonline"
+                }
+              }
+            },
+            "Get_CC": {
+              "runAfter": {
+                "Mark_in_progress": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://kennesawedu.sharepoint.com/sites/Team-F26-27-AI-AssistedContactVerificationandRelationshipMaintenanceSystem-ManagementSo",
+                  "table": "a72e0ab7-8a3d-4808-93c4-f5dba0c605ef",
+                  "id": "@triggerBody()?['number']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "operationId": "GetItem",
+                  "connectionName": "shared_sharepointonline"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Gate": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Respond_blocked": {
+                "metadata": {
+                  "operationMetadataId": "98322ac7-faf4-4e8b-8f72-75e44b25514a"
+                },
+                "type": "Response",
+                "kind": "PowerApp",
+                "inputs": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "started": {
+                        "title": "started",
+                        "x-ms-dynamically-added": true,
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "title": "reason",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  },
+                  "statusCode": 200,
+                  "body": {
+                    "started": "@{false}",
+                    "reason": "@{body('Gate')?['reason']}"
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@   equals(toLower(string(body('Gate')?['allowed'])), 'true')",
+              true
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "8deae0d4-ccd1-4ac5-b354-a14b1edc859c"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
