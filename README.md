@@ -40,7 +40,9 @@ Future Job Outlook:
 
 LinkedIn: 
 
-\- Advisor: Ying Xie
+\- Advisor: Ying Xie ┃ Sponser: Kishore Bitra
+
+
 
 
 
