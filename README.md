@@ -10,16 +10,34 @@ Capstone project for Management Solutions Group — Kennesaw State University.
 
 \- Sara Dobani (Team Leader): As Team Leader, Sara coordinated project activities, facilitated team communication, and helped guide the overall development of the project. She contributed to the application's UI/UX design using Figma, developed the project logo and visual identity, and worked on troubleshooting code, fixing issues, and testing application functionality. She also coordinated team meetings and demonstrations, supported project documentation and milestone deliverables, communicated project progress with the sponsor, and helped keep the team organized throughout development. Additionally, she helped translate project requirements into actionable tasks and ensured deliverables aligned with sponsor expectations.
 
-Future Outlook: Interested in entry-level opportunities in business analytics, data analytics, project management, information technology, and AI-driven business solutions.
+Future Job Outlook: Interested in entry-level opportunities in business analytics, data analytics, project management, information technology, and AI-driven business solutions.
 
 LinkedIn: www.linkedin.com/in/saradobani
 
 
-\-Project Owner: Rachael Oduwole
+\-Rachael Oduwole (Project Owner): 
 
-\- Project Manager: Benjamin Rodriguez
+Future Job Outlook:
 
-\- Team Members: Kombete Fumey, Dessalegn Shifraw
+LinkedIn:
+
+\- Benjamin Rodriguez (Project Manager): 
+
+Future Job Outlook: 
+
+LinkedIn:
+
+\- Kombete Fumey (Project Administrator): 
+
+Future Job Outlook: 
+
+LinkedIn:
+
+\- Dessalegn Shifraw (Product Owner): 
+
+Future Job Outlook: 
+
+LinkedIn: 
 
 \- Advisor: Ying Xie
 
