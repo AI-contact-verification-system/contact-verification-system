@@ -34,11 +34,11 @@ Future Job Outlook:
 
 LinkedIn:
 
-\- Dessalegn Shifraw (Product Owner): 
+\- Dessalegn Shifraw (Product Owner): I contributed to the technical design and development of the application's core functionality. Directed backend workflow development and worked on integrating external services, including Twilio and the OpenAI API, to support communication and AI-assisted contact verification. I also contributed to designing and developing the Power Apps user interface, helping connect the application's screens and functionality with the underlying workflows. Additionally, managed GitHub repository workflows to support source code organization and version control. I collaborated on the Power Automate export functionality, helping develop and refine the workflows responsible for generating and organizing the final contact data exports. My contributions supported the system's technical architecture, application development, API integration, and workflow automation. 
 
-Future Job Outlook: 
+Future Job Outlook: I looking to find my next career deeper into the world of IT whether that be System Administration, Help Desk, or Cloud Engineer. I love IT and troubleshooting is a passion for me. 
 
-LinkedIn: 
+LinkedIn: https://www.linkedin.com/in/dessalegnshifraw/
 
 \- Advisor: Ying Xie ┃ Sponsor: Kishore Bitra
 
