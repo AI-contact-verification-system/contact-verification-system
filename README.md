@@ -28,11 +28,11 @@ Future Job Outlook:
 
 LinkedIn:
 
-\- Kombete Fumey (Project Administrator): 
+\- Kombete Fumey (Project Administrator): As the team member leading backend workflow development, I was responsible for consent-status management, API and service integration, and secure data processing. I designed and documented the AI-assisted consent and verification system, including the consent request templates, a status-driven workflow, a six-stage AI conversation framework, exception-handling processes, and test scenarios based on real issues found in the sponsor's sample data, and I recorded the team's meeting minutes. During implementation, I built the backend in Power Automate and SharePoint, including the contact, campaign, campaign-contact, and audit-log lists, and developed the Request Consent flow with a consent gate that blocks opted-out contacts and records Granted, Declined, Opted Out, or No Response from an email response. I connected the Consent Tracking screen to live SharePoint data, tested the live AI voice verification workflow and resolved the issue that blocked test calls, applied the sponsor's scope decisions (email-only consent, Job Title, US-only phone numbers, and revised consent wording), contributed to the admin audit logging design, and prepared the final presentation and the solution package for hand-off. My contributions supported the project's workflow automation, consent enforcement, integration, testing, and documentation.
 
-Future Job Outlook: 
+Future Job Outlook: Open to entry-level opportunities where my manufacturing experience, data, technology, project management, and AI come together to solve business problems and support data-driven decision-making.
 
-LinkedIn:
+LinkedIn: www.linkedin.com/in/kombete-fumey-bb1b078a
 
 \- Dessalegn Shifraw (Product Owner): I contributed to the technical design and development of the application's core functionality. Directed backend workflow development and worked on integrating external services, including Twilio and the OpenAI API, to support communication and AI-assisted contact verification. I also contributed to designing and developing the Power Apps user interface, helping connect the application's screens and functionality with the underlying workflows. Additionally, managed GitHub repository workflows to support source code organization and version control. I collaborated on the Power Automate export functionality, helping develop and refine the workflows responsible for generating and organizing the final contact data exports. My contributions supported the system's technical architecture, application development, API integration, and workflow automation. 
 
