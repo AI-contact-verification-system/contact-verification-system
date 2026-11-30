@@ -2,7 +2,8 @@
 
 
 
-Capstone project for Management Solutions Group — Kennesaw State University.
+Capstone project — Kennesaw State University.
+
 
 
 
