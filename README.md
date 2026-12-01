@@ -16,11 +16,11 @@ Future Job Outlook: Interested in entry-level opportunities in business analytic
 LinkedIn: www.linkedin.com/in/saradobani
 
 
-\-Rachael Oduwole (Project Owner): 
+\-Rachael Oduwole (Project Owner): As Project Owner, I led the effort to translate the sponsor's broad business objective (keeping a 30-year professional network accurate without manual effort) into a clearly scoped, deliverable product. I defined the product vision around two non-negotiable principles: explicit consent before any outreach and human approval before any data change, and used them to guide every scope and design decision. To ensure feasibility, I built a delivery roadmap in the form of a task-level Gantt chart, identified the voice AI integration as the highest-risk component, and sequenced it early to protect the timeline. I evaluated competing technology options against cost, complexity, and the sponsor's existing ecosystem, secured stakeholder approval on the architecture, and traced every business requirement to a planned release. Keeping the end user central, I designed an executive dashboard that gives leadership an at-a-glance view of campaign performance and a complete audit trail. I also introduced in-app guided help so non-technical staff could adopt the tool without formal training. I closed the engagement by resolving integration issues and delivering documentation that positions the sponsor to operate and extend the product independently.
 
-Future Job Outlook:
+Future Job Outlook: Building on my experience across fintech, travel, transportation, e-commerce, and AI, I aspire to grow as a Technical Product Manager and am open to opportunities across a range of industries.
 
-LinkedIn:
+LinkedIn: www.linkedin.com/in/rachaeloduwole
 
 \- Benjamin Rodriguez (Project Manager): 
 
